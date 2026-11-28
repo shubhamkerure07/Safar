@@ -385,7 +385,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             language={language}
           />
 
-          <div className="flex justify-center -my-1 sm:my-0 z-10">
+          <div className="flex justify-center my-0 z-10">
             <button
               type="button"
               onClick={handleSwap}
@@ -534,7 +534,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
         </div>
 
         {/* Submit CTA */}
-        <div className="lg:col-span-2 flex">
+        <div className="lg:col-span-2 flex flex-col justify-end">
           <button
             type="submit"
             data-testid="search-trains-btn"

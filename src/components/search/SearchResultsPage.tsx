@@ -457,7 +457,7 @@ export const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
         {/* Results Column */}
         <div className="lg:col-span-9 space-y-4">
           {/* Mobile Filter & Sort Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-safar-border bg-white px-4 py-3 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-safar-border bg-white px-4 py-3 shadow-card">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -473,7 +473,7 @@ export const SearchResultsPage: React.FC<SearchResultsPageProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="sort-trains" className="text-xs font-medium text-safar-muted">
+              <label htmlFor="sort-trains" className="text-xs font-medium text-safar-muted whitespace-nowrap">
                 Sort:
               </label>
               <select

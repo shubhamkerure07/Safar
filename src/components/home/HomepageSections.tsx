@@ -91,7 +91,7 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
           type="button"
           data-testid="homepage-track-cta"
           onClick={() => onOpenTrackTrain('12007')}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-safar-navy px-5 py-3 text-sm font-bold text-white hover:bg-safar-terracotta transition safar-touch shrink-0"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-safar-navy px-5 py-3 text-sm font-bold text-white hover:bg-safar-terracotta transition safar-touch shrink-0"
         >
           <Compass className="w-4 h-4" />
           <span>Track Your Train</span>
@@ -407,3 +407,4 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
     </div>
   );
 };
+

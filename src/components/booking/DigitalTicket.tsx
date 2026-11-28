@@ -95,7 +95,7 @@ export const DigitalTicket: React.FC<DigitalTicketProps> = ({
             <button
               type="button"
               onClick={() => onTrackLive(booking.train.number, booking.searchQuery.departureDate)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20 transition safar-touch"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20 transition safar-touch"
             >
               <TrainFront className="w-4 h-4 text-safar-terracotta" />
               <span>Track live</span>

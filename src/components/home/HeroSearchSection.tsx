@@ -161,7 +161,7 @@ export const HeroSearchSection: React.FC<HeroSearchSectionProps> = ({
                 </div>
               </div>
 
-              <div className="md:col-span-3 flex items-end">
+              <div className="md:col-span-3 flex flex-col justify-end">
                 <button
                   type="submit"
                   data-testid="hero-track-submit"
