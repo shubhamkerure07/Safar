@@ -15,6 +15,7 @@ import { BookingRecord } from '../../types/railway';
 interface JourneyAssistanceProps {
   booking: BookingRecord;
   onBackToTicket: () => void;
+  onTrackLive?: (trainNumber: string, journeyDate?: string) => void;
   onExplainCode: (code: string) => void;
   simpleMode: boolean;
 }
@@ -22,6 +23,7 @@ interface JourneyAssistanceProps {
 export const JourneyAssistance: React.FC<JourneyAssistanceProps> = ({
   booking,
   onBackToTicket,
+  onTrackLive,
   onExplainCode,
   simpleMode,
 }) => {
@@ -77,14 +79,26 @@ export const JourneyAssistance: React.FC<JourneyAssistanceProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onBackToTicket}
-          className="inline-flex items-center gap-2 rounded-xl border border-safar-border bg-white px-4 py-2.5 text-xs font-semibold text-safar-navy hover:bg-safar-cream transition safar-touch"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Digital Ticket</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {onTrackLive && (
+            <button
+              type="button"
+              onClick={() => onTrackLive(booking.train.number, booking.searchQuery.departureDate)}
+              className="inline-flex items-center gap-2 rounded-xl bg-safar-terracotta px-4 py-2.5 text-xs font-bold text-white hover:bg-safar-terracotta-dark transition safar-touch"
+            >
+              <TrainFront className="w-4 h-4" />
+              <span>Open Live Map & Delay</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBackToTicket}
+            className="inline-flex items-center gap-2 rounded-xl border border-safar-border bg-white px-4 py-2.5 text-xs font-semibold text-safar-navy hover:bg-safar-cream transition safar-touch"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Digital Ticket</span>
+          </button>
+        </div>
       </div>
 
       {/* Live Station & Platform Summary */}

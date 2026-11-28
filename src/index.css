@@ -82,3 +82,8 @@
     background: #ffffff !important;
   }
 }
+
+.leaflet-container {
+  background-color: #eef2f5 !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+}

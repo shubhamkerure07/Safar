@@ -117,6 +117,15 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate('track')}
+                  className="hover:text-safar-terracotta transition"
+                >
+                  Track Your Train
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('bookings')}
                   className="hover:text-safar-terracotta transition"
                 >

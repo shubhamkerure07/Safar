@@ -1,11 +1,9 @@
 # SAFAR — Project State
 
-- **Current Phase:** Phase 4 — Verification & Final Review (Complete)
-- **Status:** All 4 phases implemented, built, and verified across Desktop (`1440×900`) and Mobile (`390×844`)
-- **Completed Deliverables:**
-  - `.planning/` specifications, requirements, roadmap, and verification log
-  - React + TypeScript + Tailwind CSS application under `src/` with local `Inter` & `Manrope` fonts (`@fontsource`)
-  - Custom SVG `SafarLogo` + 5 bespoke Indian railway editorial photographs in `public/images/`
-  - Editorial Homepage, Search Results with 5 filter dimensions + Sort + Train Comparison + Empty State
-  - Full 7-screen Booking Journey (Screens A–G), `My bookings`, `Help`, `Sign in`, `EN`/`HI` language switch
-  - Accessibility & Trust Pillars: `Simple Mode`, `Explain My Ticket` (`WL`, `RAC`, `SL`, `3A`, `2A`, `CC`, `EC`, `CNF`), and 3-state `Payment Safety`
+- **Current Milestone:** Milestone 2 — SAFAR 2.0 (All-India Station Search + Live Train Tracking)
+- **Active Phase:** Phase 5 — Nationwide Indian Railway Station Dataset & Search Engine
+- **Architecture Decisions Locked:**
+  - Server API routes: Vercel Serverless `/api/*` functions + local Vite dev middleware sharing common `server/` TypeScript modules (`RailwayDataProvider`, adapters, cache, throttle)
+  - Provider integration: Dual adapters (`RailRadarAdapter` + `RailKitAdapter`) selected via `RAILWAY_PROVIDER` / `RAILRADAR_API_KEY` / `RAILKIT_API_KEY` env vars on server only, falling back to clearly badged `DEMO MODE` when unconfigured
+  - Map stack: `leaflet` (`1.9.4`) + OpenStreetMap tiles (clean direct Leaflet imperative wrapper or React wrapper with zero peer conflicts, crisp custom SVG markers, Recenter control, honest Observed vs Estimated labelling)
+  - Station coverage: Ingested from `datameet/railways` `stations.json` + alias & Hindi enrichment

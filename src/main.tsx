@@ -7,6 +7,7 @@ import '@fontsource/inter/700.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
+import 'leaflet/dist/leaflet.css';
 import App from './App';
 import './index.css';
 

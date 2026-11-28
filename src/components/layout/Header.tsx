@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Accessibility,
+  Compass,
   Globe,
   HelpCircle,
   Menu,
@@ -79,6 +80,20 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <TrainFront className="w-4 h-4 text-safar-terracotta" />
             <span>{t.nav.trains}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('track')}
+            data-testid="nav-track-train"
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+              currentView === 'track'
+                ? 'bg-safar-surface text-safar-navy font-semibold'
+                : 'text-safar-ink hover:bg-safar-cream'
+            }`}
+          >
+            <Compass className="w-4 h-4 text-safar-terracotta" />
+            <span>{t.nav.track}</span>
           </button>
 
           <button
@@ -232,6 +247,18 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="inline-flex items-center gap-2.5">
                 <TrainFront className="w-5 h-5 text-safar-terracotta" />
                 {t.nav.trains}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav('track')}
+              data-testid="mobile-nav-track-train"
+              className="flex items-center justify-between rounded-xl border border-safar-border px-4 py-3.5 text-left text-base font-semibold text-safar-navy hover:bg-safar-cream safar-touch"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Compass className="w-5 h-5 text-safar-terracotta" />
+                {t.nav.track}
               </span>
             </button>
 

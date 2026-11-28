@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "server/data/indian-stations.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|images/|data/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   DEFAULT_RECENT_SEARCHES,
   getOffsetIsoDate,
@@ -35,6 +35,12 @@ import { MyBookingsPage } from './components/pages/MyBookingsPage';
 import { HelpCenterPage } from './components/pages/HelpCenterPage';
 import { ExplainTicketDrawer } from './components/common/ExplainTicketDrawer';
 import { SignInModal } from './components/common/SignInModal';
+
+const TrackTrainPage = lazy(() =>
+  import('./components/track/TrackTrainPage').then((mod) => ({
+    default: mod.TrackTrainPage,
+  }))
+);
 
 function buildInitialPassengers(
   counts: PassengerCount,
@@ -95,6 +101,12 @@ export function App() {
   const [explainOpen, setExplainOpen] = useState(false);
   const [explainCode, setExplainCode] = useState('WL');
 
+  // Track Your Train target state
+  const [trackTarget, setTrackTarget] = useState<{
+    trainNumber: string;
+    journeyDate?: string;
+  }>({ trainNumber: '12007' });
+
   // Search state
   const [searchQuery, setSearchQuery] = useState<SearchQuery>({
     tripType: 'one-way',
@@ -143,6 +155,12 @@ export function App() {
   };
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+  const openTrackTrain = (trainNumber = '12007', journeyDate?: string) => {
+    setTrackTarget({ trainNumber, journeyDate });
+    setView('track');
+    scrollToTop();
+  };
 
   const handleRunSearch = (nextQuery: SearchQuery) => {
     setSearchQuery(nextQuery);
@@ -449,6 +467,7 @@ export function App() {
               query={searchQuery}
               onChange={setSearchQuery}
               onSubmit={handleRunSearch}
+              onOpenTrackTrain={openTrackTrain}
               language={language}
               simpleMode={simpleMode}
             />
@@ -464,6 +483,7 @@ export function App() {
                 setView('help');
                 scrollToTop();
               }}
+              onOpenTrackTrain={openTrackTrain}
             />
           </>
         )}
@@ -581,6 +601,7 @@ export function App() {
                   setBookingStep('assistance');
                   scrollToTop();
                 }}
+                onTrackLive={openTrackTrain}
                 onExplainCode={openExplain}
                 onViewBookings={() => {
                   setView('bookings');
@@ -597,6 +618,7 @@ export function App() {
                   setBookingStep('ticket');
                   scrollToTop();
                 }}
+                onTrackLive={openTrackTrain}
                 onExplainCode={openExplain}
                 simpleMode={simpleMode}
               />
@@ -623,6 +645,22 @@ export function App() {
             simpleMode={simpleMode}
             onToggleSimpleMode={() => setSimpleMode((prev) => !prev)}
           />
+        )}
+
+        {view === 'track' && (
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm font-semibold text-safar-navy">
+                Loading Track Your Train &amp; Live Map...
+              </div>
+            }
+          >
+            <TrackTrainPage
+              initialTrainNumber={trackTarget.trainNumber}
+              initialJourneyDate={trackTarget.journeyDate}
+              simpleMode={simpleMode}
+            />
+          </Suspense>
         )}
       </main>
 

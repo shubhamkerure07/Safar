@@ -28,6 +28,7 @@ interface HomepageSectionsProps {
   onToggleSimpleMode: () => void;
   onExplainTicket: (code: string) => void;
   onOpenHelp: () => void;
+  onOpenTrackTrain: (trainNumber?: string) => void;
 }
 
 export const HomepageSections: React.FC<HomepageSectionsProps> = ({
@@ -39,6 +40,7 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
   onToggleSimpleMode,
   onExplainTicket,
   onOpenHelp,
+  onOpenTrackTrain,
 }) => {
   const t = COPY[language];
 
@@ -67,6 +69,36 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20 mt-12 sm:mt-16">
+      {/* Live Train Tracking Quick Callout */}
+      <section className="rounded-3xl border border-safar-border bg-white p-5 sm:p-6 shadow-card safar-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-safar-terracotta-tint text-safar-terracotta">
+            <Compass className="w-5 h-5" />
+          </span>
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-safar-terracotta">
+              New · SAFAR 2.0 Live Companion
+            </span>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-safar-navy">
+              Track any train with live map, station timeline & delay updates
+            </h2>
+            <p className="text-xs sm:text-sm text-safar-muted safar-muted-text mt-0.5">
+              Search across 8,990+ Indian stations or enter a train number to check status, ETA, and platforms.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-testid="homepage-track-cta"
+          onClick={() => onOpenTrackTrain('12007')}
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-safar-navy px-5 py-3 text-sm font-bold text-white hover:bg-safar-terracotta transition safar-touch shrink-0"
+        >
+          <Compass className="w-4 h-4" />
+          <span>Track Your Train</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </section>
+
       {/* 1. Recently Searched Routes */}
       {recentSearches.length > 0 && (
         <section aria-labelledby="recent-routes-heading">

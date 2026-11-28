@@ -15,6 +15,7 @@ import { PaymentSafetyBadge } from '../common/PaymentSafetyBadge';
 interface DigitalTicketProps {
   booking: BookingRecord;
   onOpenAssistance: () => void;
+  onTrackLive?: (trainNumber: string, journeyDate?: string) => void;
   onExplainCode: (code: string) => void;
   onViewBookings: () => void;
   simpleMode: boolean;
@@ -59,6 +60,7 @@ const TicketQrSvg: React.FC<{ seed: string }> = ({ seed }) => {
 export const DigitalTicket: React.FC<DigitalTicketProps> = ({
   booking,
   onOpenAssistance,
+  onTrackLive,
   onExplainCode,
   onViewBookings,
   simpleMode,
@@ -88,15 +90,27 @@ export const DigitalTicket: React.FC<DigitalTicketProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          data-testid="open-journey-assistance-btn"
-          onClick={onOpenAssistance}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-safar-terracotta px-5 py-3 text-sm font-bold text-white hover:bg-safar-terracotta-dark transition safar-touch shrink-0"
-        >
-          <Compass className="w-4 h-4" />
-          <span>Journey assistance</span>
-        </button>
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          {onTrackLive && (
+            <button
+              type="button"
+              onClick={() => onTrackLive(booking.train.number, booking.searchQuery.departureDate)}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white hover:bg-white/20 transition safar-touch"
+            >
+              <TrainFront className="w-4 h-4 text-safar-terracotta" />
+              <span>Track live</span>
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="open-journey-assistance-btn"
+            onClick={onOpenAssistance}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-safar-terracotta px-5 py-3 text-sm font-bold text-white hover:bg-safar-terracotta-dark transition safar-touch"
+          >
+            <Compass className="w-4 h-4" />
+            <span>Journey assistance</span>
+          </button>
+        </div>
       </div>
 
       {/* Editorial Boarding Pass */}

@@ -4,6 +4,7 @@ export interface CopyDictionary {
   tagline: string;
   nav: {
     trains: string;
+    track: string;
     bookings: string;
     help: string;
     simpleMode: string;
@@ -58,6 +59,7 @@ export const COPY: Record<Language, CopyDictionary> = {
     tagline: 'Train travel, made simple.',
     nav: {
       trains: 'Trains',
+      track: 'Track Train',
       bookings: 'My bookings',
       help: 'Help',
       simpleMode: 'Simple Mode',
@@ -116,6 +118,7 @@ export const COPY: Record<Language, CopyDictionary> = {
     tagline: 'रेल यात्रा, अब बिल्कुल आसान।',
     nav: {
       trains: 'ट्रेनें',
+      track: 'ट्रेन ट्रैक करें',
       bookings: 'मेरी बुकिंग',
       help: 'सहायता',
       simpleMode: 'सरल मोड',

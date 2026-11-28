@@ -17,7 +17,7 @@ export type BookingScreenStep =
   | 'ticket'
   | 'assistance';
 
-export type AppView = 'home' | 'results' | 'booking' | 'bookings' | 'help';
+export type AppView = 'home' | 'results' | 'booking' | 'bookings' | 'help' | 'track';
 
 export interface Station {
   code: string;

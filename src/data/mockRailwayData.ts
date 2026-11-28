@@ -8,6 +8,7 @@ import {
   TrainService,
   TravelStory,
 } from '../types/railway';
+import { getRememberedStation } from '../services/railwayClient';
 
 export const STATIONS: Station[] = [
   {
@@ -90,9 +91,50 @@ export const STATIONS: Station[] = [
   },
 ];
 
-export const STATION_MAP: Record<string, Station> = Object.fromEntries(
+const BASE_STATION_MAP: Record<string, Station> = Object.fromEntries(
   STATIONS.map((station) => [station.code, station])
 );
+
+export function resolveStationDisplay(code: string): Station {
+  const upper = (code || '').trim().toUpperCase();
+  if (BASE_STATION_MAP[upper]) return BASE_STATION_MAP[upper];
+
+  const remembered = getRememberedStation(upper);
+  if (remembered) {
+    return {
+      code: remembered.code,
+      city: remembered.city || remembered.name,
+      stationName: remembered.name,
+      state: remembered.state || '',
+      isPrimary: (remembered.tier ?? 3) === 1,
+      platformCount: 4,
+      accessibilityNote:
+        'Standard Indian Railways station concourse, enquiry desk, and Rail Madad helpline (139).',
+    };
+  }
+
+  return {
+    code: upper,
+    city: upper,
+    stationName: upper,
+    state: '',
+    isPrimary: false,
+    platformCount: 2,
+    accessibilityNote: 'Indian Railways station assistance available via 139 helpline.',
+  };
+}
+
+export const STATION_MAP: Record<string, Station> = new Proxy(BASE_STATION_MAP, {
+  get(target, prop) {
+    if (typeof prop === 'string' && prop in target) {
+      return target[prop];
+    }
+    if (typeof prop === 'string' && /^[A-Z0-9]{1,6}$/i.test(prop)) {
+      return resolveStationDisplay(prop);
+    }
+    return undefined;
+  },
+});
 
 export const POPULAR_JOURNEYS: PopularJourney[] = [
   {
@@ -903,10 +945,10 @@ export function findTrainsForRoute(fromCode: string, toCode: string): TrainServi
     });
   }
 
-  // Fallback corridor synthesis for any pair of the 6+ supported Indian stations
-  const fromStation = STATION_MAP[fromCode];
-  const toStation = STATION_MAP[toCode];
-  if (!fromStation || !toStation) return [];
+  // Fallback corridor synthesis for any pair of stations across the nationwide Indian directory
+  const fromStation = resolveStationDisplay(fromCode);
+  const toStation = resolveStationDisplay(toCode);
+  if (!fromCode || !toCode || fromCode === toCode) return [];
 
   const seed = (fromCode.charCodeAt(0) + toCode.charCodeAt(0)) % 5;
   const baseDist = 520 + seed * 195;

@@ -1,17 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeftRight,
   Calendar,
   ChevronDown,
+  Loader2,
   MapPin,
   Minus,
   Plus,
   Search,
   Users,
 } from 'lucide-react';
+import { StationDirectoryEntry } from '../../../shared/railwayTypes';
 import { COPY } from '../../data/i18n';
-import { getOffsetIsoDate, STATION_MAP, STATIONS } from '../../data/mockRailwayData';
-import { Language, PassengerCount, SearchQuery, Station, TripType } from '../../types/railway';
+import { getOffsetIsoDate, resolveStationDisplay } from '../../data/mockRailwayData';
+import { rememberStation, searchStationsApi } from '../../services/railwayClient';
+import { Language, PassengerCount, SearchQuery, TripType } from '../../types/railway';
 
 interface SearchWidgetProps {
   query: SearchQuery;
@@ -29,6 +33,7 @@ interface StationFieldProps {
   onSelect: (code: string) => void;
   testId: string;
   simpleMode: boolean;
+  language: Language;
 }
 
 const StationField: React.FC<StationFieldProps> = ({
@@ -38,12 +43,18 @@ const StationField: React.FC<StationFieldProps> = ({
   onSelect,
   testId,
   simpleMode,
+  language,
 }) => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [results, setResults] = useState<StationDirectoryEntry[]>([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [errorText, setErrorText] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const selectedStation = STATION_MAP[valueCode];
+  const selectedStation = resolveStationDisplay(valueCode);
 
   useEffect(() => {
     if (!open) return;
@@ -56,16 +67,33 @@ const StationField: React.FC<StationFieldProps> = ({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [open]);
 
-  const filtered = STATIONS.filter((station: Station) => {
-    const q = searchTerm.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      station.city.toLowerCase().includes(q) ||
-      station.code.toLowerCase().includes(q) ||
-      station.stationName.toLowerCase().includes(q) ||
-      station.state.toLowerCase().includes(q)
-    );
-  });
+  // Debounced nationwide station directory query with AbortController + caching
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setErrorText(null);
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await searchStationsApi(searchTerm, 25, controller.signal);
+        setResults(res.stations);
+        setTotalMatches(res.totalMatches);
+        setLoading(false);
+      } catch (err) {
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        setErrorText(
+          err instanceof Error ? err.message : 'Unable to search Indian stations right now.'
+        );
+        setLoading(false);
+      }
+    }, searchTerm.trim() ? 180 : 0);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [open, searchTerm, retryTick]);
 
   return (
     <div ref={containerRef} className="relative">
@@ -99,7 +127,7 @@ const StationField: React.FC<StationFieldProps> = ({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 sm:min-w-[300px] z-30 mt-2 rounded-2xl border border-safar-border bg-white shadow-elevated p-2.5">
+        <div className="absolute left-0 right-0 sm:min-w-[330px] z-30 mt-2 rounded-2xl border border-safar-border bg-white shadow-elevated p-2.5">
           <div className="flex items-center gap-2 rounded-xl border border-safar-border bg-safar-cream px-3 py-2 mb-2">
             <MapPin className="w-4 h-4 text-safar-terracotta shrink-0" />
             <input
@@ -107,60 +135,91 @@ const StationField: React.FC<StationFieldProps> = ({
               autoFocus
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search city or station code..."
+              placeholder="Search any Indian station, code or city..."
               aria-label={`Search ${label}`}
+              data-testid={`${testId}-search`}
               className="w-full bg-transparent text-sm text-safar-ink placeholder:text-safar-muted focus:outline-none"
             />
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-safar-terracotta shrink-0" />}
           </div>
 
-          <ul className="max-h-60 overflow-y-auto space-y-1" role="listbox">
-            {filtered.map((station) => {
-              const isDisabled = station.code === excludeCode;
-              const isSelected = station.code === valueCode;
-              return (
-                <li key={station.code}>
-                  <button
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={() => {
-                      onSelect(station.code);
-                      setOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
-                      isDisabled
-                        ? 'opacity-40 cursor-not-allowed'
-                        : isSelected
-                        ? 'bg-safar-terracotta-tint text-safar-navy'
-                        : 'hover:bg-safar-cream text-safar-ink'
-                    }`}
-                  >
-                    <div className="min-w-0 pr-2">
-                      <p className="text-sm font-semibold text-safar-navy truncate">
-                        {station.city}{' '}
-                        {station.isPrimary && !simpleMode && (
-                          <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-safar-terracotta">
-                            Popular
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-safar-muted truncate">
-                        {station.stationName} · {station.state}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-md bg-safar-surface px-2 py-0.5 text-xs font-bold text-safar-navy">
-                      {station.code}
-                    </span>
-                  </button>
+          <div className="px-2 pb-1.5 flex items-center justify-between text-[11px] text-safar-muted">
+            <span>
+              {searchTerm.trim()
+                ? `${totalMatches} matching Indian stations`
+                : '8,990+ stations across India'}
+            </span>
+            <span>Code · City · Hindi</span>
+          </div>
+
+          {errorText ? (
+            <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800 space-y-2">
+              <div className="flex items-center gap-1.5 font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorText}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRetryTick((t) => t + 1)}
+                className="rounded-lg bg-white border border-rose-300 px-2.5 py-1 font-semibold text-rose-900"
+              >
+                Retry search
+              </button>
+            </div>
+          ) : (
+            <ul className="max-h-64 overflow-y-auto space-y-1" role="listbox">
+              {results.map((station) => {
+                const isDisabled = station.code === excludeCode;
+                const isSelected = station.code === valueCode;
+                return (
+                  <li key={station.code}>
+                    <button
+                      type="button"
+                      disabled={isDisabled}
+                      data-testid={`station-option-${station.code}`}
+                      onClick={() => {
+                        rememberStation(station);
+                        onSelect(station.code);
+                        setOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
+                        isDisabled
+                          ? 'opacity-40 cursor-not-allowed'
+                          : isSelected
+                          ? 'bg-safar-terracotta-tint text-safar-navy'
+                          : 'hover:bg-safar-cream text-safar-ink'
+                      }`}
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="text-sm font-semibold text-safar-navy truncate">
+                          {language === 'hi' && station.hi ? station.hi : station.name}
+                          {station.tier === 1 && !simpleMode && (
+                            <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-safar-terracotta">
+                              Major Hub
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-safar-muted truncate">
+                          {[station.city, station.state].filter(Boolean).join(', ')}
+                          {station.hi && language !== 'hi' ? ` · ${station.hi}` : ''}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-safar-surface px-2 py-0.5 text-xs font-bold text-safar-navy">
+                        {station.code}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+
+              {!loading && results.length === 0 && (
+                <li className="px-3 py-5 text-center text-xs text-safar-muted">
+                  No railway station matched &ldquo;{searchTerm}&rdquo;. Try a station code (e.g.
+                  HWH, SC, ERS, MMCT) or city name.
                 </li>
-              );
-            })}
-            {filtered.length === 0 && (
-              <li className="px-3 py-4 text-center text-xs text-safar-muted">
-                No matching Indian rail station found. Try Bengaluru, Mysuru, Mangaluru, Chennai,
-                Mumbai or New Delhi.
-              </li>
-            )}
-          </ul>
+              )}
+            </ul>
+          )}
         </div>
       )}
     </div>
@@ -303,10 +362,10 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onChange({ ...query, fromCode: 'CSMT', toCode: 'NDLS' })}
+              onClick={() => onChange({ ...query, fromCode: 'HWH', toCode: 'NDLS' })}
               className="rounded-full bg-safar-cream px-2.5 py-1 font-medium text-safar-navy hover:bg-safar-terracotta-tint transition"
             >
-              Mumbai → New Delhi
+              Howrah → New Delhi
             </button>
           </div>
         )}
@@ -323,6 +382,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             onSelect={(fromCode) => onChange({ ...query, fromCode })}
             testId="station-from-trigger"
             simpleMode={simpleMode}
+            language={language}
           />
 
           <div className="flex justify-center -my-1 sm:my-0 z-10">
@@ -348,6 +408,7 @@ export const SearchWidget: React.FC<SearchWidgetProps> = ({
             onSelect={(toCode) => onChange({ ...query, toCode })}
             testId="station-to-trigger"
             simpleMode={simpleMode}
+            language={language}
           />
         </div>
 
