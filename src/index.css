@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --safar-navy: #152a3a;
+    --safar-terracotta: #e97845;
+    --safar-cream: #faf9f6;
+    --safar-ink: #202d38;
+    --safar-muted: #75818a;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--safar-ink);
+    background-color: var(--safar-cream);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Simple Mode: Accessible typography scale, spacious touch targets, and crisp contrast */
+.simple-mode {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.simple-mode body,
+.simple-mode {
+  color: #0e1d29;
+  background-color: #ffffff;
+}
+
+.simple-mode .safar-touch {
+  min-height: 54px;
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+
+.simple-mode .safar-card {
+  border-width: 2px;
+  border-color: #152a3a;
+  box-shadow: 0 4px 16px rgba(21, 42, 58, 0.08);
+}
+
+.simple-mode .safar-muted-text {
+  color: #202d38;
+}
+
+.simple-mode input,
+.simple-mode select {
+  min-height: 52px;
+}
+
+.simple-mode :focus-visible {
+  outline: 3px solid #e97845;
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "project": "safar",
+  "workflow": "gsd",
+  "granularity": "standard",
+  "verification": {
+    "typecheck": true,
+    "build": true,
+    "e2e_mobile": true,
+    "e2e_desktop": true
+  },
+  "skills": [
+    "senior-fullstack",
+    "clean-code",
+    "web-performance-optimization",
+    "code-review"
+  ]
+}
